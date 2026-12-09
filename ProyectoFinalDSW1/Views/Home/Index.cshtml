@@ -4,75 +4,130 @@
     var esAdmin = User.IsInRole("Admin");
 }
 
-<h2>Bienvenido, @User.Identity?.Name</h2>
-<p class="text-muted">@(esAdmin ? "Resumen general del taller" : "Resumen de tus órdenes asignadas")</p>
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 pb-3 mb-4 border-bottom">
+    <div>
+        <span class="text-uppercase text-muted fw-semibold small" style="letter-spacing: 0.06em;">Panel de control</span>
+        <h2 class="h4 fw-semibold text-dark mb-1 mt-1">Bienvenido, @User.Identity?.Name</h2>
+        <p class="text-muted small mb-0">@(esAdmin ? "Resumen general operativo del taller mecánico" : "Resumen de tus órdenes de trabajo asignadas")</p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-dark btn-sm px-3 py-2" asp-controller="Ordenes" asp-action="Index">
+            @(esAdmin ? "Ver órdenes" : "Ver mis órdenes")
+        </a>
+        @if (esAdmin)
+        {
+            <a class="btn btn-outline-dark btn-sm px-3 py-2" asp-controller="Vehiculos" asp-action="Create">
+                + Registrar vehículo
+            </a>
+        }
+    </div>
+</div>
 
 <div class="row g-3 mb-4">
-    <div class="col-6 col-md-3">
-        <div class="card tarjeta-resumen border-secondary">
-            <div class="card-body">
-                <div class="numero">@Model.Pendientes</div>
-                <div>Pendientes</div>
+    <div class="col-6 @(esAdmin ? "col-lg-3" : "col-md-4")">
+        <div class="card tarjeta-resumen border-0 border-start border-secondary border-4 shadow-sm h-100">
+            <div class="card-body py-3 px-4">
+                <div class="text-uppercase text-muted fw-semibold mb-1" style="font-size: 0.72rem; letter-spacing: 0.05em;">
+                    Pendientes
+                </div>
+                <div class="numero fs-2 fw-bold text-dark lh-1 my-1">@Model.Pendientes</div>
+                <div class="text-muted small">En espera de atención</div>
             </div>
         </div>
     </div>
-    <div class="col-6 col-md-3">
-        <div class="card tarjeta-resumen border-warning">
-            <div class="card-body">
-                <div class="numero">@Model.EnReparacion</div>
-                <div>En reparación</div>
+
+    <div class="col-6 @(esAdmin ? "col-lg-3" : "col-md-4")">
+        <div class="card tarjeta-resumen border-0 border-start border-warning border-4 shadow-sm h-100">
+            <div class="card-body py-3 px-4">
+                <div class="text-uppercase text-muted fw-semibold mb-1" style="font-size: 0.72rem; letter-spacing: 0.05em;">
+                    En reparación
+                </div>
+                <div class="numero fs-2 fw-bold text-dark lh-1 my-1">@Model.EnReparacion</div>
+                <div class="text-muted small">Actualmente en taller</div>
             </div>
         </div>
     </div>
-    <div class="col-6 col-md-3">
-        <div class="card tarjeta-resumen border-info">
-            <div class="card-body">
-                <div class="numero">@Model.Terminadas</div>
-                <div>Terminadas</div>
+
+    <div class="col-6 @(esAdmin ? "col-lg-3" : "col-md-4")">
+        <div class="card tarjeta-resumen border-0 border-start border-success border-4 shadow-sm h-100">
+            <div class="card-body py-3 px-4">
+                <div class="text-uppercase text-muted fw-semibold mb-1" style="font-size: 0.72rem; letter-spacing: 0.05em;">
+                    Terminadas
+                </div>
+                <div class="numero fs-2 fw-bold text-dark lh-1 my-1">@Model.Terminadas</div>
+                <div class="text-muted small">Listas para entrega</div>
             </div>
         </div>
     </div>
+
     @if (esAdmin)
     {
-        <div class="col-6 col-md-3">
-            <div class="card tarjeta-resumen border-primary">
-                <div class="card-body">
-                    <div class="numero">@Model.TotalClientes</div>
-                    <div>Clientes activos</div>
+        <div class="col-6 col-lg-3">
+            <div class="card tarjeta-resumen border-0 border-start border-dark border-4 shadow-sm h-100">
+                <div class="card-body py-3 px-4">
+                    <div class="text-uppercase text-muted fw-semibold mb-1" style="font-size: 0.72rem; letter-spacing: 0.05em;">
+                        Clientes activos
+                    </div>
+                    <div class="numero fs-2 fw-bold text-dark lh-1 my-1">@Model.TotalClientes</div>
+                    <div class="text-muted small">Registrados en sistema</div>
                 </div>
             </div>
         </div>
     }
 </div>
 
-<a class="btn btn-primary" asp-controller="Ordenes" asp-action="Index">@(esAdmin ? "Ver órdenes" : "Ver mis órdenes")</a>
-
 @if (esAdmin)
 {
-    <a class="btn btn-outline-primary" asp-controller="Vehiculos" asp-action="Create">Registrar vehículo</a>
+    <div class="card border-0 shadow-sm mt-4">
+        <div class="card-header bg-white py-3 px-4 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 border-bottom">
+            <div>
+                <h3 class="h6 fw-semibold text-dark mb-0">Alertas de stock</h3>
+                <span class="text-muted small">Repuestos por debajo del nivel mínimo recomendado</span>
+            </div>
+            @if (Model.RepuestosEnAlerta.Any())
+            {
+                <a class="btn btn-outline-secondary btn-sm" asp-controller="Repuestos" asp-action="Index" asp-route-alerta="true">
+                    Ver todos los repuestos en alerta
+                </a>
+            }
+        </div>
 
-    <h4 class="mt-4">Alertas de stock</h4>
-    @if (Model.RepuestosEnAlerta.Any())
-    {
-        <table class="table table-bordered table-sm">
-            <thead class="table-light">
-                <tr><th>Repuesto</th><th>Stock</th><th>Stock mínimo</th></tr>
-            </thead>
-            <tbody>
-                @foreach (var r in Model.RepuestosEnAlerta)
-                {
-                    <tr>
-                        <td>@r.Nombre</td>
-                        <td><span class="badge bg-danger">@r.Stock</span></td>
-                        <td>@r.StockMinimo</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-        <a asp-controller="Repuestos" asp-action="Index" asp-route-alerta="true">Ver todos los repuestos en alerta</a>
-    }
-    else
-    {
-        <p class="text-muted">Todos los repuestos tienen stock suficiente.</p>
-    }
+        <div class="card-body p-0">
+            @if (Model.RepuestosEnAlerta.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light text-uppercase text-muted small" style="font-size: 0.75rem; letter-spacing: 0.04em;">
+                            <tr>
+                                <th class="ps-4 py-3">Repuesto</th>
+                                <th class="py-3 text-center">Stock actual</th>
+                                <th class="pe-4 py-3 text-center">Stock mínimo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var r in Model.RepuestosEnAlerta)
+                            {
+                                <tr>
+                                    <td class="ps-4 fw-medium text-dark">@r.Nombre</td>
+                                    <td class="text-center">
+                                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-2 py-1">
+                                            @r.Stock unid.
+                                        </span>
+                                    </td>
+                                    <td class="pe-4 text-center text-muted">@r.StockMinimo unid.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="p-4 text-center text-muted small">
+                    Todos los repuestos cuentan con stock suficiente.
+                </div>
+            }
+        </div>
+    </div>
 }

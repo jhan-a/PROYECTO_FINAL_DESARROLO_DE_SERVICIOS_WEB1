@@ -3,54 +3,76 @@
     ViewData["Title"] = "Servicios";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="mb-0">Servicios</h2>
-    <a class="btn btn-primary" asp-action="Create">Nuevo servicio</a>
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 pb-3 mb-4 border-bottom">
+    <div>
+        <span class="text-uppercase text-muted fw-semibold small" style="letter-spacing: 0.06em;">Catálogo</span>
+        <h2 class="h4 fw-semibold text-dark mb-0 mt-1">Servicios</h2>
+    </div>
+    <a class="btn btn-dark btn-sm px-3 py-2" asp-action="Create">
+        + Nuevo servicio
+    </a>
 </div>
 
-<form method="get" asp-action="Index" class="row g-2 mb-3">
-    <div class="col-sm-6 col-md-4">
-        <input type="text" name="buscar" value="@Model.Buscar" class="form-control" placeholder="Buscar por nombre" maxlength="100" />
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body py-3 px-4">
+        <form method="get" asp-action="Index" class="row g-2 align-items-center">
+            <div class="col-12 col-sm-7 col-md-5">
+                <input type="text" name="buscar" value="@Model.Buscar" class="form-control form-control-sm"
+                       placeholder="Buscar por nombre..." maxlength="100" />
+            </div>
+            <div class="col-12 col-sm-auto d-flex gap-2">
+                <button type="submit" class="btn btn-dark btn-sm px-3">Buscar</button>
+                <a class="btn btn-outline-secondary btn-sm px-3" asp-action="Index">Limpiar</a>
+            </div>
+        </form>
     </div>
-    <div class="col-auto">
-        <button type="submit" class="btn btn-outline-primary">Buscar</button>
-        <a class="btn btn-outline-secondary" asp-action="Index">Limpiar</a>
-    </div>
-</form>
+</div>
 
-<div class="table-responsive">
-    <table class="table table-bordered table-hover align-middle">
-        <thead class="table-dark">
-            <tr>
-                <th>Nombre</th>
-                <th>Descripción</th>
-                <th>Precio</th>
-                <th>Estado</th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
-        <tbody>
-            @if (Model.Items.Any())
-            {
-                @foreach (var item in Model.Items)
-                {
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light text-uppercase text-muted" style="font-size: 0.72rem; letter-spacing: 0.05em;">
                     <tr>
-                        <td>@item.Nombre</td>
-                        <td>@item.Descripcion</td>
-                        <td>S/ @item.Precio.ToString("N2")</td>
-                        <td>
-                            <span class="badge @(item.Activo ? "bg-success" : "bg-secondary")">@(item.Activo ? "Activo" : "Inactivo")</span>
-                        </td>
-                        <td><a class="btn btn-sm btn-primary" asp-action="Edit" asp-route-id="@item.Id">Editar</a></td>
+                        <th class="ps-4 py-3">Nombre</th>
+                        <th class="py-3">Descripción</th>
+                        <th class="py-3 text-end">Precio</th>
+                        <th class="py-3">Estado</th>
+                        <th class="pe-4 py-3 text-end">Acciones</th>
                     </tr>
-                }
-            }
-            else
-            {
-                <tr><td colspan="5" class="text-center text-muted">No hay servicios registrados.</td></tr>
-            }
-        </tbody>
-    </table>
+                </thead>
+                <tbody class="small">
+                    @if (Model.Items.Any())
+                    {
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td class="ps-4 fw-medium text-dark">@item.Nombre</td>
+                                <td class="text-muted">@item.Descripcion</td>
+                                <td class="text-end fw-semibold text-dark text-nowrap">S/ @item.Precio.ToString("N2")</td>
+                                <td>
+                                    <span class="badge @(item.Activo ? "bg-success bg-opacity-10 text-success border border-success border-opacity-25" : "bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25") px-2 py-1 fw-medium">
+                                        @(item.Activo ? "Activo" : "Inactivo")
+                                    </span>
+                                </td>
+                                <td class="pe-4 text-end text-nowrap">
+                                    <a class="btn btn-outline-dark btn-sm px-2 py-1" asp-action="Edit" asp-route-id="@item.Id">
+                                        Editar
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">No hay servicios registrados.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
 
 <partial name="_Paginacion" model="Model" />

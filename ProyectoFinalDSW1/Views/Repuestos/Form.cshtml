@@ -4,47 +4,69 @@
     ViewData["Title"] = esNuevo ? "Nuevo repuesto" : "Editar repuesto";
 }
 
-<h2>@ViewData["Title"]</h2>
-<hr />
-<div class="row">
-    <div class="col-md-5">
-        <form asp-action="@(esNuevo ? "Create" : "Edit")" asp-route-id="@Model.Id" method="post" autocomplete="off">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            @if (!esNuevo)
-            {
-                <input type="hidden" asp-for="Id" />
-            }
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 pb-3 mb-4 border-bottom">
+            <div>
+                <span class="text-uppercase text-muted fw-semibold small" style="letter-spacing: 0.06em;">Inventario</span>
+                <h2 class="h4 fw-semibold text-dark mb-0 mt-1">@ViewData["Title"]</h2>
+            </div>
+            <a class="btn btn-outline-secondary btn-sm px-3 py-2" asp-action="Index">Volver a la lista</a>
+        </div>
 
-            <div class="mb-3">
-                <label asp-for="Nombre" class="form-label"></label>
-                <input asp-for="Nombre" class="form-control" />
-                <span asp-validation-for="Nombre" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="Precio" class="form-label"></label>
-                <input asp-for="Precio" class="form-control" type="text" inputmode="decimal" />
-                <span asp-validation-for="Precio" class="text-danger"></span>
-            </div>
-            <div class="row">
-                <div class="col-6 mb-3">
-                    <label asp-for="Stock" class="form-label"></label>
-                    <input asp-for="Stock" class="form-control" />
-                    <span asp-validation-for="Stock" class="text-danger"></span>
-                </div>
-                <div class="col-6 mb-3">
-                    <label asp-for="StockMinimo" class="form-label"></label>
-                    <input asp-for="StockMinimo" class="form-control" />
-                    <span asp-validation-for="StockMinimo" class="text-danger"></span>
-                </div>
-            </div>
-            <div class="form-check mb-3">
-                <input asp-for="Activo" class="form-check-input" />
-                <label asp-for="Activo" class="form-check-label">Repuesto activo</label>
-            </div>
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form asp-action="@(esNuevo ? "Create" : "Edit")" asp-route-id="@Model.Id" method="post" autocomplete="off">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small mb-3" role="alert"></div>
 
-            <button type="submit" class="btn btn-primary">Guardar</button>
-            <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
-        </form>
+                    @if (!esNuevo)
+                    {
+                        <input type="hidden" asp-for="Id" />
+                    }
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label asp-for="Nombre" class="form-label small fw-semibold text-dark"></label>
+                            <input asp-for="Nombre" class="form-control form-control-sm" />
+                            <span asp-validation-for="Nombre" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12 col-sm-6">
+                            <label asp-for="Precio" class="form-label small fw-semibold text-dark"></label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text bg-light text-muted fw-semibold">S/</span>
+                                <input asp-for="Precio" class="form-control form-control-sm" type="text" inputmode="decimal" />
+                            </div>
+                            <span asp-validation-for="Precio" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-6 col-sm-3">
+                            <label asp-for="Stock" class="form-label small fw-semibold text-dark"></label>
+                            <input asp-for="Stock" class="form-control form-control-sm" />
+                            <span asp-validation-for="Stock" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-6 col-sm-3">
+                            <label asp-for="StockMinimo" class="form-label small fw-semibold text-dark"></label>
+                            <input asp-for="StockMinimo" class="form-control form-control-sm" />
+                            <span asp-validation-for="StockMinimo" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12 pt-1">
+                            <div class="form-check form-switch">
+                                <input asp-for="Activo" class="form-check-input" role="switch" />
+                                <label asp-for="Activo" class="form-check-label small fw-medium text-dark">Repuesto activo</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 border-top pt-3 mt-4">
+                        <a class="btn btn-outline-secondary btn-sm px-3 py-2" asp-action="Index">Cancelar</a>
+                        <button type="submit" class="btn btn-dark btn-sm px-4 py-2">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
 </div>
 
