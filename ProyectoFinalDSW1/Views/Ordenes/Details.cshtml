@@ -1,0 +1,268 @@
+@model OrdenTrabajo
+@{
+    ViewData["Title"] = "Orden N° " + Model.Id;
+    var esAdmin = User.IsInRole("Admin");
+    var editable = Model.Estado == EstadoOrden.EnReparacion;
+
+    // Enlace público del chat del cliente (lleva el token secreto de la orden)
+    var enlaceCliente = Url.Action("Cliente", "Chat", new { token = Model.TokenChat }, Context.Request.Scheme) ?? "";
+
+    // Mensaje listo para mandar por WhatsApp (teléfonos de Perú: 9 dígitos, código de país 51)
+    var telefono = Model.Vehiculo?.Cliente?.Telefono ?? "";
+    var textoWhatsapp = $"Hola, te escribimos del Taller Mecánico. Sigue tu orden N° {Model.Id} y chatea con nosotros aquí: {enlaceCliente}";
+
+    var urlWhatsapp = $"https://wa.me/51{telefono}?text={Uri.EscapeDataString(textoWhatsapp)}";
+
+    var panelChat = new ChatPanelViewModel
+    {
+        Titulo = "Chat con el cliente",
+        Yo = "taller",
+        Cerrado = Model.Estado == EstadoOrden.Entregado,
+        UrlMensajes = Url.Action("Mensajes", "Chat", new { ordenId = Model.Id }) ?? "",
+        UrlEnviar = Url.Action("Enviar", "Chat") ?? "",
+        CampoOculto = "ordenId",
+        ValorOculto = Model.Id.ToString()
+    };
+}
+
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 pb-3 mb-4 border-bottom">
+    <div class="d-flex align-items-center flex-wrap gap-2">
+        <div>
+            <span class="text-uppercase text-muted fw-semibold small" style="letter-spacing: 0.06em;">Detalle de orden</span>
+            <h2 class="h4 fw-semibold text-dark mb-0 mt-1">Orden N° @Model.Id</h2>
+        </div>
+        <span class="badge @Model.Estado.Clase() px-3 py-2 fw-medium align-self-sm-end">@Model.Estado.Texto()</span>
+    </div>
+    <a class="btn btn-outline-secondary btn-sm px-3 py-2" asp-action="Index">Volver a la lista</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 px-4 border-bottom">
+                <h3 class="h6 fw-semibold text-dark mb-0">Vehículo y cliente</h3>
+            </div>
+            <div class="card-body py-3 px-4 small">
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="text-muted text-uppercase fw-semibold" style="font-size: 0.7rem; letter-spacing: 0.04em;">Placa</div>
+                        <div class="fw-bold text-dark fs-6 mt-1">@Model.Vehiculo?.Placa</div>
+                    </div>
+                    <div class="col-6">
+                        <div class="text-muted text-uppercase fw-semibold" style="font-size: 0.7rem; letter-spacing: 0.04em;">Kilometraje</div>
+                        <div class="fw-semibold text-dark fs-6 mt-1">@Model.Vehiculo?.Kilometraje.ToString("N0") km</div>
+                    </div>
+                    <div class="col-12 border-top pt-2">
+                        <div class="text-muted text-uppercase fw-semibold" style="font-size: 0.7rem; letter-spacing: 0.04em;">Vehículo</div>
+                        <div class="fw-medium text-dark mt-1">@Model.Vehiculo?.Marca @Model.Vehiculo?.Modelo (@Model.Vehiculo?.Anio)</div>
+                    </div>
+                    <div class="col-sm-7 border-top pt-2">
+                        <div class="text-muted text-uppercase fw-semibold" style="font-size: 0.7rem; letter-spacing: 0.04em;">Cliente</div>
+                        <div class="fw-medium text-dark mt-1">@Model.Vehiculo?.Cliente?.Nombre</div>
+                    </div>
+                    <div class="col-sm-5 border-top pt-2">
+                        <div class="text-muted text-uppercase fw-semibold" style="font-size: 0.7rem; letter-spacing: 0.04em;">Teléfono</div>
+                        <div class="fw-medium text-dark mt-1">@Model.Vehiculo?.Cliente?.Telefono</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 px-4 border-bottom">
+                <h3 class="h6 fw-semibold text-dark mb-0">Seguimiento y acciones</h3>
+            </div>
+            <div class="card-body py-3 px-4 small d-flex flex-column justify-content-between">
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        <div class="text-muted text-uppercase fw-semibold" style="font-size: 0.7rem; letter-spacing: 0.04em;">Ingreso</div>
+                        <div class="fw-medium text-dark mt-1">@Model.FechaIngreso.ToString("dd/MM/yyyy HH:mm")</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="text-muted text-uppercase fw-semibold" style="font-size: 0.7rem; letter-spacing: 0.04em;">Entrega</div>
+                        <div class="fw-medium text-dark mt-1">@(Model.FechaEntrega?.ToString("dd/MM/yyyy HH:mm") ?? "Aún no entregado")</div>
+                    </div>
+                    <div class="col-sm-6 border-top pt-2">
+                        <div class="text-muted text-uppercase fw-semibold" style="font-size: 0.7rem; letter-spacing: 0.04em;">Mecánico asignado</div>
+                        <div class="fw-medium text-dark mt-1">
+                            @if (!string.IsNullOrWhiteSpace(Model.Mecanico?.Nombre))
+                            {
+                                <span>@Model.Mecanico.Nombre</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted fst-italic">Sin asignar</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="col-sm-6 border-top pt-2">
+                        <div class="text-muted text-uppercase fw-semibold" style="font-size: 0.7rem; letter-spacing: 0.04em;">Costo total</div>
+                        <div class="fw-bold text-dark fs-5 mt-1">S/ @Model.CostoTotal.ToString("N2")</div>
+                    </div>
+                </div>
+
+                <div class="border-top pt-3">
+                    @if (esAdmin && Model.Estado != EstadoOrden.Entregado)
+                    {
+                        <form asp-action="Asignar" asp-route-id="@Model.Id" method="post" class="row g-2 mb-3">
+                            <div class="col">
+                                <select name="mecanicoId" asp-items="(SelectList)ViewBag.Mecanicos" class="form-select form-select-sm">
+                                    <option value="">Seleccione un mecánico...</option>
+                                </select>
+                            </div>
+                            <div class="col-auto">
+                                <button type="submit" class="btn btn-outline-dark btn-sm px-3">Asignar</button>
+                            </div>
+                        </form>
+                    }
+
+                    @if (Model.Estado == EstadoOrden.Pendiente)
+                    {
+                        <form asp-action="CambiarEstado" asp-route-id="@Model.Id" method="post">
+                            <input type="hidden" name="nuevoEstado" value="@((int)EstadoOrden.EnReparacion)" />
+                            <button type="submit" class="btn btn-dark btn-sm px-3 py-2">Iniciar reparación</button>
+                        </form>
+                    }
+                    else if (Model.Estado == EstadoOrden.EnReparacion)
+                    {
+                        <form asp-action="CambiarEstado" asp-route-id="@Model.Id" method="post"
+                              data-confirmar="¿Marcar la orden como terminada? Ya no podrás agregar servicios ni repuestos.">
+                            <input type="hidden" name="nuevoEstado" value="@((int)EstadoOrden.Terminado)" />
+                            <button type="submit" class="btn btn-dark btn-sm px-3 py-2">Marcar como terminada</button>
+                        </form>
+                    }
+                    else if (Model.Estado == EstadoOrden.Terminado && esAdmin)
+                    {
+                        <form asp-action="CambiarEstado" asp-route-id="@Model.Id" method="post"
+                              data-confirmar="¿Confirmar la entrega del vehículo al cliente?">
+                            <input type="hidden" name="nuevoEstado" value="@((int)EstadoOrden.Entregado)" />
+                            <button type="submit" class="btn btn-dark btn-sm px-3 py-2">Entregar vehículo</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* ===== Chat con el cliente ===== *@
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body py-3 px-4 small">
+        <div class="fw-semibold text-dark mb-1">Enlace de chat para el cliente</div>
+        <div class="text-muted mb-2">El cliente no necesita cuenta: con este enlace ve el estado de su orden y chatea con el taller.</div>
+        <div class="input-group input-group-sm">
+            <input type="text" id="enlace-cliente" class="form-control" value="@enlaceCliente" readonly aria-label="Enlace del chat del cliente" />
+            <button type="button" class="btn btn-outline-dark" data-copiar-de="enlace-cliente">Copiar</button>
+            @if (!string.IsNullOrEmpty(telefono))
+            {
+                <a class="btn btn-success" target="_blank" rel="noopener"
+                   href="@urlWhatsapp">WhatsApp</a>
+            }
+        </div>
+    </div>
+</div>
+
+<partial name="_ChatPanel" model="panelChat" />
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3 px-4 border-bottom">
+        <h3 class="h6 fw-semibold text-dark mb-0">Servicios y repuestos</h3>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light text-uppercase text-muted" style="font-size: 0.72rem; letter-spacing: 0.05em;">
+                    <tr>
+                        <th class="ps-4 py-3">Tipo</th>
+                        <th class="py-3">Descripción</th>
+                        <th class="py-3 text-end">Cantidad</th>
+                        <th class="pe-4 py-3 text-end">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody class="small">
+                    @if (Model.Detalles.Any())
+                    {
+                        @foreach (var d in Model.Detalles)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <span class="badge bg-light text-dark border px-2 py-1 fw-medium">
+                                        @(d.ServicioId != null ? "Servicio" : "Repuesto")
+                                    </span>
+                                </td>
+                                <td class="fw-medium text-dark">@(d.Servicio?.Nombre ?? d.Repuesto?.Nombre)</td>
+                                <td class="text-end">@d.Cantidad</td>
+                                <td class="pe-4 text-end fw-medium text-dark">S/ @d.Subtotal.ToString("N2")</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">Todavía no se agregaron servicios ni repuestos.</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot class="table-light">
+                    <tr>
+                        <th colspan="3" class="text-end py-3 text-uppercase text-muted small" style="letter-spacing: 0.04em;">Total</th>
+                        <th class="pe-4 text-end py-3 fs-6 text-dark">S/ @Model.CostoTotal.ToString("N2")</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+
+@if (editable)
+{
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white py-3 px-4 border-bottom">
+                    <h3 class="h6 fw-semibold text-dark mb-0">Agregar servicio</h3>
+                </div>
+                <div class="card-body py-3 px-4">
+                    <form asp-action="AgregarServicio" asp-route-id="@Model.Id" method="post" class="row g-2">
+                        <div class="col">
+                            <select name="servicioId" asp-items="(SelectList)ViewBag.Servicios" class="form-select form-select-sm">
+                                <option value="">Seleccione un servicio...</option>
+                            </select>
+                        </div>
+                        <div class="col-auto">
+                            <button type="submit" class="btn btn-dark btn-sm px-3">Agregar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white py-3 px-4 border-bottom">
+                    <h3 class="h6 fw-semibold text-dark mb-0">Agregar repuesto</h3>
+                </div>
+                <div class="card-body py-3 px-4">
+                    <form asp-action="AgregarRepuesto" asp-route-id="@Model.Id" method="post" class="row g-2">
+                        <div class="col-12 col-sm">
+                            <select name="repuestoId" asp-items="(SelectList)ViewBag.Repuestos" class="form-select form-select-sm">
+                                <option value="">Seleccione un repuesto...</option>
+                            </select>
+                        </div>
+                        <div class="col-5 col-sm-3">
+                            <input type="number" name="cantidad" value="1" min="1" max="1000" class="form-control form-control-sm" aria-label="Cantidad" />
+                        </div>
+                        <div class="col-auto">
+                            <button type="submit" class="btn btn-dark btn-sm px-3">Agregar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/chat.js" asp-append-version="true"></script>
+}

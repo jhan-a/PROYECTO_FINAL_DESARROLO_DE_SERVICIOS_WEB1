@@ -1,0 +1,40 @@
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    @* Token CSRF: chat.js lo envía en la cabecera de cada POST *@
+    <meta name="csrf-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
+    <meta name="robots" content="noindex" />
+    <title>@ViewData["Title"] - Taller Mecánico</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/chat.css" asp-append-version="true" />
+    <style>
+        body { background-color: #f4f6f9; color: #1e293b; }
+        .barra-cliente { background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%); }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+    @* Página pública para el cliente: sin menú del sistema, solo su orden y el chat *@
+    <header class="barra-cliente shadow-sm mb-4">
+        <div class="container py-3 d-flex justify-content-between align-items-center gap-2">
+            <span class="fw-semibold fs-5 text-white">Taller Mecánico</span>
+            @RenderSection("Cabecera", required: false)
+        </div>
+    </header>
+
+    <div class="container flex-grow-1" style="max-width: 820px;">
+        <main role="main" class="pb-4">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="bg-white border-top text-muted py-3 mt-auto">
+        <div class="container text-center small">&copy; 2026 - <strong class="text-dark fw-semibold">Taller Mecánico</strong></div>
+    </footer>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

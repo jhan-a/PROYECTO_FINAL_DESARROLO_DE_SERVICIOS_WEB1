@@ -1,0 +1,79 @@
+@model MensajesIndexViewModel
+@{
+    ViewData["Title"] = "Mensajes";
+}
+
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 pb-3 mb-3 border-bottom">
+    <div>
+        <span class="text-uppercase text-muted fw-semibold small" style="letter-spacing: 0.06em;">Atención al cliente</span>
+        <h2 class="h4 fw-semibold text-dark mb-0 mt-1">Mensajes</h2>
+    </div>
+</div>
+
+@* Pantalla estilo WhatsApp. Todo el comportamiento está en wwwroot/js/mensajes.js; aquí solo la estructura.
+   A la izquierda la lista de clientes; a la derecha la conversación del cliente elegido. *@
+<div class="wa-app wa-con-lista" id="chat"
+     data-yo="taller"
+     data-url-leer="@Url.Action("Leer", "Mensajes")"
+     data-url-enviar="@Url.Action("Enviar", "Mensajes")"
+     data-campo="clienteId"
+     data-valor="@Model.ClienteId"
+     data-url-conversaciones="@Url.Action("Conversaciones", "Mensajes")"
+     data-url-pantalla="@Url.Action("Index", "Mensajes")"
+     data-cliente-id="@Model.ClienteId">
+
+    <aside class="wa-lista">
+        <div class="wa-lista-titulo">Conversaciones</div>
+        <div id="wa-conversaciones" class="wa-conversaciones"></div>
+    </aside>
+
+    <section class="wa-conv">
+        <header class="wa-cabecera">
+            <div class="wa-avatar">@(Model.Titulo.Length > 0 ? Model.Titulo[0].ToString().ToUpper() : "?")</div>
+            <div class="flex-grow-1 min-w-0">
+                <div class="fw-semibold text-truncate">@Model.Titulo</div>
+                @if (!string.IsNullOrEmpty(Model.Telefono))
+                {
+                    <div class="small opacity-75">+51 @Model.Telefono</div>
+                }
+            </div>
+            @if (!string.IsNullOrEmpty(Model.EnlaceWhatsApp))
+            {
+                <a class="btn btn-light btn-sm" href="@Model.EnlaceWhatsApp" target="_blank" rel="noopener">WhatsApp</a>
+            }
+        </header>
+
+        @if (!string.IsNullOrEmpty(Model.EnlaceCliente))
+        {
+            <div class="wa-enlace small">
+                <span class="text-muted">Enlace del chat del cliente (no necesita cuenta):</span>
+                <div class="input-group input-group-sm mt-1">
+                    <input type="text" id="enlace-cliente" class="form-control" value="@Model.EnlaceCliente" readonly aria-label="Enlace del chat del cliente" />
+                    <button type="button" class="btn btn-outline-dark" data-copiar-de="enlace-cliente">Copiar</button>
+                </div>
+            </div>
+        }
+
+        <div class="wa-mensajes" id="chat-lista" aria-live="polite"></div>
+
+        @if (Model.ClienteId == 0)
+        {
+            <div class="wa-pie-vacio">Todavía no hay clientes activos. Regístralos en <a asp-controller="Clientes" asp-action="Index">Clientes</a>.</div>
+        }
+        else
+        {
+            <form id="chat-form" class="wa-form" autocomplete="off">
+                <div id="chat-error" class="alert alert-danger py-1 px-2 small mb-2 d-none" role="alert"></div>
+                <div class="d-flex align-items-end gap-2">
+                    <textarea id="chat-texto" class="form-control form-control-sm" rows="1" maxlength="1000"
+                              placeholder="Escribe un mensaje" aria-label="Mensaje"></textarea>
+                    <button type="submit" id="chat-enviar" class="btn btn-success btn-sm px-4">Enviar</button>
+                </div>
+            </form>
+        }
+    </section>
+</div>
+
+@section Scripts {
+    <script src="~/js/mensajes.js" asp-append-version="true"></script>
+}

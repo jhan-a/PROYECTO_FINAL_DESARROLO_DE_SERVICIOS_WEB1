@@ -1,0 +1,124 @@
+@model LoginViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Iniciar sesión - Taller Mecánico</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        .login-fondo-pro {
+            background-color: #0f172a;
+            background-image:
+                radial-gradient(circle at 18% 20%, rgba(148, 163, 184, 0.14), transparent 42%),
+                radial-gradient(circle at 82% 80%, rgba(71, 85, 105, 0.18), transparent 45%),
+                linear-gradient(145deg, #0b1120 0%, #111827 55%, #1e293b 100%);
+            background-size: cover;
+            position: relative;
+        }
+        .login-fondo-pro::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 32px 32px;
+            pointer-events: none;
+        }
+        .login-card-pro {
+            position: relative;
+            z-index: 1;
+            border-radius: 0.75rem;
+        }
+    </style>
+</head>
+<body class="login-fondo login-fondo-pro text-light d-flex flex-column min-vh-100">
+    <div class="container flex-grow-1 d-flex align-items-center justify-content-center py-4">
+        <div class="row justify-content-center w-100">
+            <div class="col-12 col-sm-9 col-md-6 col-lg-4">
+                <div class="card login-card-pro bg-white text-dark border-0 shadow-lg overflow-hidden">
+                    <div class="bg-dark text-white px-4 pt-4 pb-3 border-bottom border-secondary border-opacity-25">
+                        <div class="text-uppercase text-secondary fw-semibold mb-1" style="font-size: 0.7rem; letter-spacing: 0.1em;">
+                            Panel de acceso
+                        </div>
+                        <h1 class="h4 fw-semibold mb-1">Taller Mecánico</h1>
+                        <p class="text-secondary small mb-0">Gestión de órdenes de trabajo e inventario</p>
+                    </div>
+
+                    <div class="card-body p-4">
+                        <h2 class="h6 fw-semibold text-dark mb-3">Iniciar sesión</h2>
+
+                        <form asp-action="Login" method="post" autocomplete="off">
+                            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small mb-3" role="alert"></div>
+                            <input type="hidden" asp-for="ReturnUrl" />
+
+                            <div class="mb-3">
+                                <label asp-for="Correo" class="form-label small fw-semibold text-dark"></label>
+                                <input asp-for="Correo" class="form-control form-control-sm py-2" autocomplete="username" autofocus />
+                                <span asp-validation-for="Correo" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-4">
+                                <label asp-for="Clave" class="form-label small fw-semibold text-dark"></label>
+                                <div class="input-group input-group-sm">
+                                    <input asp-for="Clave" id="inputClaveLogin" class="form-control py-2" autocomplete="current-password" />
+                                    <button type="button" id="btnToggleClave" class="btn btn-outline-secondary px-3"
+                                            aria-label="Mostrar u ocultar contraseña" title="Mostrar u ocultar contraseña">
+                                        <svg id="iconoOjoAbierto" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                            <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8M1.173 8a13 13 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5s3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5s-3.879-1.168-5.168-2.457A13 13 0 0 1 1.172 8z"/>
+                                            <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0"/>
+                                        </svg>
+                                        <svg id="iconoOjoCerrado" class="d-none" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                            <path d="M13.359 11.238C15.06 9.72 16 8 16 8s-3-5.5-8-5.5a7 7 0 0 0-2.79.588l.77.771A6 6 0 0 1 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755q-.247.248-.517.486z"/>
+                                            <path d="M11.297 9.176a3.5 3.5 0 0 0-4.474-4.474l.823.823a2.5 2.5 0 0 1 2.829 2.829zm-2.943 1.299.822.822a3.5 3.5 0 0 1-4.474-4.474l.823.823a2.5 2.5 0 0 0 2.829 2.829"/>
+                                            <path d="M3.35 5.47q-.27.24-.518.487A13 13 0 0 0 1.172 8l.195.288c.335.48.83 1.12 1.465 1.755C4.121 11.332 5.881 12.5 8 12.5c.716 0 1.39-.133 2.02-.36l.77.772A7 7 0 0 1 8 13.5C3 13.5 0 8 0 8s.939-1.721 2.641-3.238l.708.709zm10.296 8.884-12-12 .708-.708 12 12z"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <span asp-validation-for="Clave" class="text-danger small"></span>
+                            </div>
+
+                            <button type="submit" class="btn btn-dark btn-sm w-100 py-2 fw-semibold">
+                                Ingresar
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="card-footer bg-light border-top text-center text-muted py-2 px-3" style="font-size: 0.75rem;">
+                        Acceso restringido a personal autorizado
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (function () {
+            var btn = document.getElementById("btnToggleClave");
+            var input = document.getElementById("inputClaveLogin");
+            var ojoAbierto = document.getElementById("iconoOjoAbierto");
+            var ojoCerrado = document.getElementById("iconoOjoCerrado");
+
+            if (!btn || !input) return;
+
+            btn.addEventListener("click", function () {
+                var mostrar = input.type === "password";
+                input.type = mostrar ? "text" : "password";
+                if (ojoAbierto && ojoCerrado) {
+                    ojoAbierto.classList.toggle("d-none", mostrar);
+                    ojoCerrado.classList.toggle("d-none", !mostrar);
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

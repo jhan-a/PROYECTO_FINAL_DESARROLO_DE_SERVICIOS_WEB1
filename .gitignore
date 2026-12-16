@@ -1,0 +1,6 @@
+.vs/
+bin/
+obj/
+
+# Fotos y videos subidos al chat
+App_Data/
