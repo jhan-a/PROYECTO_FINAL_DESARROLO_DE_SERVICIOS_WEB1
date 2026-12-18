@@ -1,0 +1,41 @@
+@model Cliente
+@{
+    // Página pública del cliente: se entra con el enlace que contiene su token secreto
+    Layout = "_LayoutCliente";
+    ViewData["Title"] = "Chat con el taller";
+    var token = (Guid)ViewBag.Token;
+}
+
+<div class="wa-app" id="chat"
+     data-yo="cliente"
+     data-url-leer="@Url.Action("LeerCliente", "Mensajes")"
+     data-url-enviar="@Url.Action("EnviarCliente", "Mensajes")"
+     data-campo="token"
+     data-valor="@token"
+     data-url-conversaciones=""
+     data-cliente-id="@Model.Id">
+    <section class="wa-conv">
+        <header class="wa-cabecera">
+            <div class="wa-avatar">T</div>
+            <div class="flex-grow-1 min-w-0">
+                <div class="fw-semibold text-truncate">Taller Mecánico</div>
+                <div class="small opacity-75">Hola, @Model.Nombre. Escríbenos aquí.</div>
+            </div>
+        </header>
+
+        <div class="wa-mensajes" id="chat-lista" aria-live="polite"></div>
+
+        <form id="chat-form" class="wa-form" autocomplete="off">
+            <div id="chat-error" class="alert alert-danger py-1 px-2 small mb-2 d-none" role="alert"></div>
+            <div class="d-flex align-items-end gap-2">
+                <textarea id="chat-texto" class="form-control form-control-sm" rows="1" maxlength="1000"
+                          placeholder="Escribe un mensaje" aria-label="Mensaje"></textarea>
+                <button type="submit" id="chat-enviar" class="btn btn-success btn-sm px-4">Enviar</button>
+            </div>
+        </form>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="~/js/mensajes.js" asp-append-version="true"></script>
+}

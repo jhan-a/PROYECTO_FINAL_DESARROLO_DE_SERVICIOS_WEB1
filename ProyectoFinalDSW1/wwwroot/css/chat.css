@@ -1,0 +1,700 @@
+/* =====================================================================
+   Estilos del chat - Taller Mecánico
+   Paleta del sistema: azul marino (#0f172a / #1e293b) y azul eléctrico (#3b82f6 / #2563eb),
+   la misma de la barra de navegación. Incluye efectos suaves (entrada de mensajes, brillo,
+   elevación al pasar el mouse) que se desactivan si la persona pide menos movimiento.
+   ===================================================================== */
+
+:root {
+    --chat-marino: #0f172a;
+    --chat-pizarra: #1e293b;
+    --chat-pizarra-2: #334155;
+    --chat-azul: #3b82f6;
+    --chat-azul-fuerte: #2563eb;
+    --chat-azul-claro: #dbeafe;
+    --chat-celeste: #38bdf8;
+    --chat-fondo: #eef2f7;
+    --chat-borde: #e2e8f0;
+    --chat-texto-suave: #64748b;
+    --chat-sombra: 0 10px 30px -12px rgba(15, 23, 42, 0.35);
+    --chat-degradado: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    --chat-degradado-barra: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
+}
+
+/* ---------- Animaciones ---------- */
+@keyframes chat-aparecer {
+    from { opacity: 0; transform: translateY(10px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes chat-entrar-panel {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes chat-pulso {
+    0%   { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.55); }
+    70%  { box-shadow: 0 0 0 7px rgba(56, 189, 248, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+}
+
+@keyframes chat-brillo {
+    0%   { background-position: -120% 0; }
+    100% { background-position: 220% 0; }
+}
+
+@keyframes chat-rayas {
+    from { background-position: 1rem 0; }
+    to   { background-position: 0 0; }
+}
+
+/* ---------- Barra de desplazamiento fina (solo en las zonas del chat) ---------- */
+.chat-lista,
+.wa-mensajes,
+.wa-conversaciones {
+    scrollbar-width: thin;
+    scrollbar-color: #94a3b8 transparent;
+    scroll-behavior: smooth;
+}
+
+.chat-lista::-webkit-scrollbar,
+.wa-mensajes::-webkit-scrollbar,
+.wa-conversaciones::-webkit-scrollbar { width: 8px; }
+
+.chat-lista::-webkit-scrollbar-thumb,
+.wa-mensajes::-webkit-scrollbar-thumb,
+.wa-conversaciones::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #94a3b8, #64748b);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+}
+
+.chat-lista::-webkit-scrollbar-track,
+.wa-mensajes::-webkit-scrollbar-track,
+.wa-conversaciones::-webkit-scrollbar-track { background: transparent; }
+
+/* =====================================================================
+   1) Chat de una orden (Órdenes > Detalle y enlace del cliente)
+   ===================================================================== */
+
+/* Tarjeta contenedora: borde superior de color y sombra más profunda */
+#chat.card {
+    overflow: hidden;
+    border-top: 3px solid var(--chat-azul) !important;
+    border-radius: 0.9rem;
+    box-shadow: var(--chat-sombra) !important;
+    animation: chat-entrar-panel 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+#chat.card > .card-header {
+    background: var(--chat-degradado-barra) !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2) !important;
+    position: relative;
+}
+
+#chat.card > .card-header h3 {
+    color: #f8fafc !important;
+    letter-spacing: 0.01em;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+/* Punto de "en línea" con pulso, antes del título */
+#chat.card > .card-header h3::before {
+    content: "";
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--chat-celeste);
+    animation: chat-pulso 2s infinite;
+}
+
+.chat-lista {
+    height: 420px;
+    overflow-y: auto;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    /* Fondo tipo plano técnico: cuadrícula suave sobre un degradado frío */
+    background-color: var(--chat-fondo);
+    background-image:
+        linear-gradient(rgba(59, 130, 246, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(59, 130, 246, 0.05) 1px, transparent 1px),
+        linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+    background-size: 24px 24px, 24px 24px, 100% 100%;
+}
+
+.chat-vacio {
+    margin: auto;
+    color: var(--chat-texto-suave);
+    font-size: 0.85rem;
+    padding: 0.6rem 1.1rem;
+    border: 1px dashed #cbd5e1;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.7);
+}
+
+.chat-fila {
+    display: flex;
+    animation: chat-aparecer 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Mis mensajes a la derecha, los del otro a la izquierda */
+.chat-propio { justify-content: flex-end; }
+.chat-ajeno { justify-content: flex-start; }
+
+.chat-propio { transform-origin: right bottom; }
+.chat-ajeno { transform-origin: left bottom; }
+
+.chat-burbuja {
+    max-width: 80%;
+    padding: 0.55rem 0.8rem 0.4rem;
+    border-radius: 1rem;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    box-shadow: 0 2px 6px -1px rgba(15, 23, 42, 0.12);
+    overflow-wrap: anywhere;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.chat-burbuja:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px -8px rgba(15, 23, 42, 0.35);
+}
+
+/* Propio: azul del sistema con degradado */
+.chat-propio .chat-burbuja {
+    background: var(--chat-degradado);
+    color: #f8fafc;
+    border-bottom-right-radius: 0.25rem;
+}
+
+/* Ajeno: tarjeta clara con filo azul a la izquierda */
+.chat-ajeno .chat-burbuja {
+    background: #ffffff;
+    color: var(--chat-pizarra);
+    border: 1px solid var(--chat-borde);
+    border-left: 3px solid var(--chat-pizarra-2);
+    border-bottom-left-radius: 0.25rem;
+}
+
+.chat-nombre {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    opacity: 0.8;
+    margin-bottom: 0.2rem;
+}
+
+.chat-ajeno .chat-nombre { color: var(--chat-azul-fuerte); opacity: 1; }
+
+/* pre-wrap respeta los saltos de línea que escribió la persona */
+.chat-texto { white-space: pre-wrap; }
+
+.chat-hora {
+    font-size: 0.65rem;
+    opacity: 0.65;
+    text-align: right;
+    margin-top: 0.25rem;
+}
+
+/* Foto o video dentro de la burbuja */
+.chat-media {
+    display: block;
+    max-width: 100%;
+    max-height: 260px;
+    border-radius: 0.65rem;
+    margin-bottom: 0.35rem;
+    background: var(--chat-marino);
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    transition: transform 0.25s ease, filter 0.25s ease, box-shadow 0.25s ease;
+}
+
+a:hover > img.chat-media {
+    transform: scale(1.025);
+    filter: brightness(1.06) saturate(1.05);
+    box-shadow: 0 10px 22px -10px rgba(15, 23, 42, 0.6);
+}
+
+/* Zona de escritura */
+.chat-form {
+    border-top: 1px solid var(--chat-borde);
+    padding: 0.8rem;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+}
+
+.chat-form textarea {
+    resize: none;
+    border-radius: 1rem;
+    border-color: #cbd5e1;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.chat-form textarea:focus {
+    border-color: var(--chat-azul);
+    box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.2);
+    background-color: #ffffff;
+}
+
+/* Botón "Adjuntar" */
+.chat-form label.btn-outline-secondary {
+    border-radius: 999px;
+    border-color: #cbd5e1;
+    color: var(--chat-pizarra-2);
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.chat-form label.btn-outline-secondary:hover {
+    background: var(--chat-azul-claro);
+    border-color: var(--chat-azul);
+    color: var(--chat-azul-fuerte);
+    transform: translateY(-1px);
+}
+
+/* Botón "Enviar": azul del sistema con brillo al pasar el mouse */
+.chat-form .btn-dark,
+.wa-form .btn-success {
+    position: relative;
+    overflow: hidden;
+    border: 0;
+    border-radius: 999px;
+    color: #ffffff;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    background: var(--chat-degradado);
+    box-shadow: 0 6px 14px -6px rgba(37, 99, 235, 0.7);
+    transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.chat-form .btn-dark::after,
+.wa-form .btn-success::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
+    background-size: 220% 100%;
+    background-position: -120% 0;
+    pointer-events: none;
+}
+
+.chat-form .btn-dark:hover:not(:disabled),
+.wa-form .btn-success:hover:not(:disabled) {
+    transform: translateY(-1px);
+    filter: brightness(1.08);
+    box-shadow: 0 10px 20px -8px rgba(37, 99, 235, 0.85);
+}
+
+.chat-form .btn-dark:hover:not(:disabled)::after,
+.wa-form .btn-success:hover:not(:disabled)::after {
+    animation: chat-brillo 0.9s ease;
+}
+
+.chat-form .btn-dark:active:not(:disabled),
+.wa-form .btn-success:active:not(:disabled) {
+    transform: translateY(1px) scale(0.98);
+    box-shadow: 0 3px 8px -4px rgba(37, 99, 235, 0.8);
+}
+
+.chat-form .btn-dark:disabled,
+.wa-form .btn-success:disabled {
+    background: #94a3b8;
+    box-shadow: none;
+    opacity: 0.85;
+}
+
+/* Archivo elegido y barra de subida */
+.chat-form #chat-adjunto {
+    border-radius: 0.75rem !important;
+    border-color: #bfdbfe !important;
+    background: #eff6ff !important;
+    animation: chat-aparecer 0.25s ease both;
+}
+
+.chat-form .progress {
+    border-radius: 999px;
+    background: #e2e8f0;
+}
+
+.chat-form .progress-bar {
+    background-color: var(--chat-azul) !important;
+    background-image: linear-gradient(45deg, rgba(255, 255, 255, 0.25) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.25) 50%, rgba(255, 255, 255, 0.25) 75%, transparent 75%);
+    background-size: 1rem 1rem;
+    animation: chat-rayas 0.8s linear infinite;
+    transition: width 0.25s ease;
+}
+
+.chat-form .alert-danger {
+    border-radius: 0.75rem;
+    border: 0;
+    border-left: 4px solid #dc2626;
+    animation: chat-aparecer 0.25s ease both;
+}
+
+@media (max-width: 576px) {
+    .chat-lista { height: 340px; }
+    .chat-burbuja { max-width: 90%; }
+}
+
+/* =====================================================================
+   2) Chat general administrador - cliente (Mensajes)
+   ===================================================================== */
+
+.wa-app {
+    display: flex;
+    height: calc(100vh - 170px);
+    min-height: 420px;
+    border: 1px solid var(--chat-borde);
+    border-radius: 1rem;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: var(--chat-sombra);
+    animation: chat-entrar-panel 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* ----- Lista de conversaciones (solo administrador) ----- */
+.wa-lista {
+    width: 320px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--chat-borde);
+    background: #ffffff;
+}
+
+.wa-lista-titulo {
+    padding: 0.95rem 1rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: #f8fafc;
+    background: var(--chat-degradado-barra);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.wa-lista-titulo::before {
+    content: "";
+    width: 0.35rem;
+    height: 1.1rem;
+    border-radius: 999px;
+    background: var(--chat-degradado);
+}
+
+.wa-conversaciones { overflow-y: auto; flex: 1; background: #f8fafc; }
+
+.wa-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px solid #edf1f6;
+    background: #ffffff;
+    transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Barra azul que crece al pasar el mouse o estar activa */
+.wa-item::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--chat-degradado);
+    transform: scaleY(0);
+    transform-origin: center;
+    transition: transform 0.2s ease;
+}
+
+.wa-item:hover {
+    background: #f1f5ff;
+    transform: translateX(3px);
+    box-shadow: 0 6px 14px -10px rgba(15, 23, 42, 0.5);
+}
+
+.wa-item:hover::before { transform: scaleY(0.6); }
+
+.wa-item-activo,
+.wa-item-activo:hover {
+    background: linear-gradient(90deg, #dbeafe 0%, #eff6ff 100%);
+    transform: none;
+}
+
+.wa-item-activo::before { transform: scaleY(1); }
+
+.wa-item-centro { flex: 1; min-width: 0; }
+.wa-item-nombre { font-weight: 600; color: var(--chat-pizarra); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wa-item-ultimo { font-size: 0.8rem; color: var(--chat-texto-suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wa-item-lado { display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem; }
+.wa-item-fecha { font-size: 0.7rem; color: #94a3b8; }
+
+/* Contador de no leídos: azul con pulso para llamar la atención */
+.wa-badge {
+    background: var(--chat-degradado);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 600;
+    min-width: 1.4rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    text-align: center;
+    animation: chat-pulso 2s infinite;
+}
+
+/* ----- Conversación ----- */
+.wa-conv {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.wa-cabecera {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 1rem;
+    background: var(--chat-degradado-barra);
+    color: #fff;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+/* Línea de luz azul bajo la cabecera */
+.wa-cabecera::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent 0%, var(--chat-azul) 30%, var(--chat-celeste) 70%, transparent 100%);
+}
+
+.min-w-0 { min-width: 0; }
+
+.wa-avatar {
+    position: relative;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+    color: var(--chat-pizarra);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.6);
+    transition: transform 0.2s ease;
+}
+
+.wa-item:hover .wa-avatar { transform: scale(1.08) rotate(-3deg); }
+
+.wa-item-activo .wa-avatar,
+.wa-cabecera .wa-avatar {
+    background: var(--chat-degradado);
+    color: #fff;
+}
+
+.wa-cabecera .wa-avatar {
+    box-shadow: 0 0 0 2px rgba(147, 197, 253, 0.55);
+}
+
+/* Punto de "en línea" sobre el avatar de la cabecera */
+.wa-cabecera .wa-avatar::after {
+    content: "";
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    background: var(--chat-celeste);
+    border: 2px solid var(--chat-marino);
+    animation: chat-pulso 2s infinite;
+}
+
+/* Botón "WhatsApp" de la cabecera con efecto de vidrio */
+.wa-cabecera .btn-light {
+    color: #f8fafc;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 999px;
+    backdrop-filter: blur(4px);
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.wa-cabecera .btn-light:hover {
+    background: rgba(59, 130, 246, 0.45);
+    border-color: rgba(147, 197, 253, 0.8);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.wa-mensajes {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    /* Mismo fondo de plano técnico que el chat de órdenes, no el empapelado de WhatsApp */
+    background-color: var(--chat-fondo);
+    background-image:
+        radial-gradient(circle at 1px 1px, rgba(59, 130, 246, 0.16) 1px, transparent 0),
+        linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+    background-size: 22px 22px, 100% 100%;
+}
+
+.wa-vacio, .wa-pie-vacio {
+    margin: auto;
+    color: var(--chat-texto-suave);
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+.wa-vacio {
+    padding: 0.6rem 1.1rem;
+    border: 1px dashed #cbd5e1;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.75);
+}
+
+.wa-pie-vacio { margin: 0; padding: 1rem; background: #f1f5f9; border-top: 1px solid var(--chat-borde); }
+
+.wa-fila {
+    display: flex;
+    animation: chat-aparecer 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.wa-propio { justify-content: flex-end; transform-origin: right bottom; }   /* mis mensajes a la derecha */
+.wa-ajeno { justify-content: flex-start; transform-origin: left bottom; }   /* los del otro a la izquierda */
+
+.wa-burbuja {
+    max-width: 75%;
+    padding: 0.5rem 0.8rem 0.3rem;
+    border-radius: 1rem;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    box-shadow: 0 2px 6px -1px rgba(15, 23, 42, 0.12);
+    overflow-wrap: anywhere;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.wa-burbuja:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px -8px rgba(15, 23, 42, 0.35);
+}
+
+/* Propio: azul del sistema; ajeno: tarjeta clara con filo pizarra */
+.wa-propio .wa-burbuja {
+    background: var(--chat-degradado);
+    color: #f8fafc;
+    border-bottom-right-radius: 0.25rem;
+}
+
+.wa-ajeno .wa-burbuja {
+    background: #ffffff;
+    color: var(--chat-pizarra);
+    border: 1px solid var(--chat-borde);
+    border-left: 3px solid var(--chat-pizarra-2);
+    border-bottom-left-radius: 0.25rem;
+}
+
+/* pre-wrap respeta los saltos de línea que escribió la persona */
+.wa-texto { white-space: pre-wrap; }
+
+.wa-hora {
+    font-size: 0.65rem;
+    color: #94a3b8;
+    text-align: right;
+    margin-top: 0.1rem;
+}
+
+.wa-propio .wa-hora { color: rgba(239, 246, 255, 0.8); }
+
+.wa-form {
+    padding: 0.7rem 0.85rem;
+    background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+    border-top: 1px solid var(--chat-borde);
+}
+
+.wa-enlace {
+    padding: 0.55rem 1rem;
+    background: #f1f5ff;
+    border-bottom: 1px solid #dbeafe;
+}
+
+.wa-enlace .btn-outline-dark {
+    border-color: var(--chat-azul);
+    color: var(--chat-azul-fuerte);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.wa-enlace .btn-outline-dark:hover {
+    background: var(--chat-azul);
+    border-color: var(--chat-azul);
+    color: #fff;
+}
+
+.wa-form textarea {
+    resize: none;
+    border-radius: 1.2rem;
+    border-color: #cbd5e1;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.wa-form textarea:focus {
+    border-color: var(--chat-azul);
+    box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.2);
+}
+
+.wa-form .alert-danger {
+    border-radius: 0.75rem;
+    border: 0;
+    border-left: 4px solid #dc2626;
+    animation: chat-aparecer 0.25s ease both;
+}
+
+@media (max-width: 768px) {
+    .wa-app { height: calc(100vh - 140px); flex-direction: column; }
+    .wa-con-lista .wa-lista { width: 100%; max-height: 32%; border-right: 0; border-bottom: 1px solid var(--chat-borde); }
+    .wa-burbuja { max-width: 88%; }
+}
+
+/* Si la persona pide menos movimiento en su sistema, se apagan los efectos */
+@media (prefers-reduced-motion: reduce) {
+    #chat.card,
+    .wa-app,
+    .chat-fila,
+    .wa-fila,
+    .wa-badge,
+    .wa-cabecera .wa-avatar::after,
+    #chat.card > .card-header h3::before,
+    .chat-form .progress-bar {
+        animation: none !important;
+    }
+
+    .chat-burbuja,
+    .wa-burbuja,
+    .wa-item,
+    .wa-avatar,
+    .chat-media,
+    .chat-form .btn-dark,
+    .wa-form .btn-success {
+        transition: none !important;
+    }
+
+    .chat-lista,
+    .wa-mensajes,
+    .wa-conversaciones { scroll-behavior: auto; }
+}
