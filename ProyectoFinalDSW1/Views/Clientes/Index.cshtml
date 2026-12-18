@@ -58,6 +58,9 @@
                                     </span>
                                 </td>
                                 <td class="pe-4 text-end text-nowrap">
+                                    <a class="btn btn-outline-success btn-sm px-2 py-1" asp-controller="Mensajes" asp-action="Index" asp-route-clienteId="@item.Id">
+                                        Chat
+                                    </a>
                                     <a class="btn btn-outline-dark btn-sm px-2 py-1" asp-action="Edit" asp-route-id="@item.Id">
                                         Editar
                                     </a>

@@ -1,14 +1,18 @@
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    @* Token CSRF: chat.js lo envía en la cabecera de cada POST *@
+    <meta name="csrf-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
     <title>@ViewData["Title"] - Taller Mecánico</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/chat.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/ProyectoFinalDSW1.styles.css" asp-append-version="true" />
     <style>
         body {
@@ -103,6 +107,9 @@
                         {
                             <li class="nav-item">
                                 <a class="nav-link px-3 py-2" asp-controller="Ordenes" asp-action="Index">Órdenes</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link px-3 py-2" asp-controller="Mensajes" asp-action="Index">Mensajes</a>
                             </li>
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle px-3 py-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">

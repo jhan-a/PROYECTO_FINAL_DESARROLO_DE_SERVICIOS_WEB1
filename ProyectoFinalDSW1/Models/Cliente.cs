@@ -27,6 +27,10 @@ namespace ProyectoFinalDSW1.Models
 
         public bool Activo { get; set; } = true;
 
+        // Código secreto que forma el enlace del chat general del cliente (/Mensajes/Cliente/{token}).
+        // El cliente no tiene cuenta: quien tiene el enlace ve SU conversación con el taller.
+        public Guid TokenChat { get; set; } = Guid.NewGuid();
+
         public List<Vehiculo> Vehiculos { get; set; } = new();
     }
 }

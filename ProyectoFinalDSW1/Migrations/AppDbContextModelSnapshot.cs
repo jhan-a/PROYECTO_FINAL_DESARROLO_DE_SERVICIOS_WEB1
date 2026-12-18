@@ -17,7 +17,7 @@ namespace ProyectoFinalDSW1.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "7.0.20")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -51,9 +51,17 @@ namespace ProyectoFinalDSW1.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<Guid>("TokenChat")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Dni")
+                        .IsUnique();
+
+                    b.HasIndex("TokenChat")
                         .IsUnique();
 
                     b.ToTable("Clientes", (string)null);
@@ -93,6 +101,87 @@ namespace ProyectoFinalDSW1.Migrations
                     b.ToTable("DetallesOrden", (string)null);
                 });
 
+            modelBuilder.Entity("ProyectoFinalDSW1.Models.MensajeChat", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ArchivoGuardado")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("ArchivoOriginal")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<int>("Emisor")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("NombreEmisor")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<int>("OrdenTrabajoId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Texto")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("TipoArchivo")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrdenTrabajoId", "Id");
+
+                    b.ToTable("MensajesChat", (string)null);
+                });
+
+            modelBuilder.Entity("ProyectoFinalDSW1.Models.MensajeDirecto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ClienteId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Emisor")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("Leido")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("NombreEmisor")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("Texto")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClienteId", "Id");
+
+                    b.ToTable("MensajesDirectos", (string)null);
+                });
+
             modelBuilder.Entity("ProyectoFinalDSW1.Models.OrdenTrabajo", b =>
                 {
                     b.Property<int>("Id")
@@ -125,12 +214,20 @@ namespace ProyectoFinalDSW1.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
+                    b.Property<Guid>("TokenChat")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
+
                     b.Property<int>("VehiculoId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
                     b.HasIndex("MecanicoId");
+
+                    b.HasIndex("TokenChat")
+                        .IsUnique();
 
                     b.HasIndex("VehiculoId");
 
@@ -307,6 +404,28 @@ namespace ProyectoFinalDSW1.Migrations
                     b.Navigation("Servicio");
                 });
 
+            modelBuilder.Entity("ProyectoFinalDSW1.Models.MensajeChat", b =>
+                {
+                    b.HasOne("ProyectoFinalDSW1.Models.OrdenTrabajo", "OrdenTrabajo")
+                        .WithMany("Mensajes")
+                        .HasForeignKey("OrdenTrabajoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("OrdenTrabajo");
+                });
+
+            modelBuilder.Entity("ProyectoFinalDSW1.Models.MensajeDirecto", b =>
+                {
+                    b.HasOne("ProyectoFinalDSW1.Models.Cliente", "Cliente")
+                        .WithMany()
+                        .HasForeignKey("ClienteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Cliente");
+                });
+
             modelBuilder.Entity("ProyectoFinalDSW1.Models.OrdenTrabajo", b =>
                 {
                     b.HasOne("ProyectoFinalDSW1.Models.Usuario", "Mecanico")
@@ -344,6 +463,8 @@ namespace ProyectoFinalDSW1.Migrations
             modelBuilder.Entity("ProyectoFinalDSW1.Models.OrdenTrabajo", b =>
                 {
                     b.Navigation("Detalles");
+
+                    b.Navigation("Mensajes");
                 });
 
             modelBuilder.Entity("ProyectoFinalDSW1.Models.Vehiculo", b =>

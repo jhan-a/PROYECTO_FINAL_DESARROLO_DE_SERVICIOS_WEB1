@@ -37,6 +37,13 @@ namespace ProyectoFinalDSW1.Models
 
         public List<DetalleOrden> Detalles { get; set; } = new();
 
+        // Código secreto que forma el enlace del chat del cliente (/Chat/Cliente/{token}).
+        // El cliente no tiene cuenta: quien tiene el enlace puede ver el chat de SU orden.
+        public Guid TokenChat { get; set; } = Guid.NewGuid();
+
+        // Conversación entre el cliente y el taller sobre esta orden
+        public List<MensajeChat> Mensajes { get; set; } = new();
+
         // Evita que dos personas editen la misma orden a la vez
         [Timestamp]
         public byte[]? RowVersion { get; set; }

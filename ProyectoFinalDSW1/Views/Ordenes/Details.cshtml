@@ -3,6 +3,26 @@
     ViewData["Title"] = "Orden N° " + Model.Id;
     var esAdmin = User.IsInRole("Admin");
     var editable = Model.Estado == EstadoOrden.EnReparacion;
+
+    // Enlace público del chat del cliente (lleva el token secreto de la orden)
+    var enlaceCliente = Url.Action("Cliente", "Chat", new { token = Model.TokenChat }, Context.Request.Scheme) ?? "";
+
+    // Mensaje listo para mandar por WhatsApp (teléfonos de Perú: 9 dígitos, código de país 51)
+    var telefono = Model.Vehiculo?.Cliente?.Telefono ?? "";
+    var textoWhatsapp = $"Hola, te escribimos del Taller Mecánico. Sigue tu orden N° {Model.Id} y chatea con nosotros aquí: {enlaceCliente}";
+
+    var urlWhatsapp = $"https://wa.me/51{telefono}?text={Uri.EscapeDataString(textoWhatsapp)}";
+
+    var panelChat = new ChatPanelViewModel
+    {
+        Titulo = "Chat con el cliente",
+        Yo = "taller",
+        Cerrado = Model.Estado == EstadoOrden.Entregado,
+        UrlMensajes = Url.Action("Mensajes", "Chat", new { ordenId = Model.Id }) ?? "",
+        UrlEnviar = Url.Action("Enviar", "Chat") ?? "",
+        CampoOculto = "ordenId",
+        ValorOculto = Model.Id.ToString()
+    };
 }
 
 <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 pb-3 mb-4 border-bottom">
@@ -127,6 +147,25 @@
     </div>
 </div>
 
+@* ===== Chat con el cliente ===== *@
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body py-3 px-4 small">
+        <div class="fw-semibold text-dark mb-1">Enlace de chat para el cliente</div>
+        <div class="text-muted mb-2">El cliente no necesita cuenta: con este enlace ve el estado de su orden y chatea con el taller.</div>
+        <div class="input-group input-group-sm">
+            <input type="text" id="enlace-cliente" class="form-control" value="@enlaceCliente" readonly aria-label="Enlace del chat del cliente" />
+            <button type="button" class="btn btn-outline-dark" data-copiar-de="enlace-cliente">Copiar</button>
+            @if (!string.IsNullOrEmpty(telefono))
+            {
+                <a class="btn btn-success" target="_blank" rel="noopener"
+                   href="@urlWhatsapp">WhatsApp</a>
+            }
+        </div>
+    </div>
+</div>
+
+<partial name="_ChatPanel" model="panelChat" />
+
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-header bg-white py-3 px-4 border-bottom">
         <h3 class="h6 fw-semibold text-dark mb-0">Servicios y repuestos</h3>
@@ -222,4 +261,8 @@
             </div>
         </div>
     </div>
+}
+
+@section Scripts {
+    <script src="~/js/chat.js" asp-append-version="true"></script>
 }

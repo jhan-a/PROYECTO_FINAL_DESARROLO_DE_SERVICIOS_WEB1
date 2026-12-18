@@ -48,6 +48,19 @@ namespace ProyectoFinalDSW1.Data
                 });
             }
 
+            // Cliente de prueba para el chat general, vinculado a tu WhatsApp (917834039).
+            // El DNI es un dato de relleno: edítalo en Clientes si quieres.
+            if (!await db.Clientes.AnyAsync(c => c.Telefono == "917834039" || c.Dni == "00000000"))
+            {
+                db.Clientes.Add(new Cliente
+                {
+                    Nombre = "Ana Castañeda",
+                    Dni = "00000000",
+                    Telefono = "917834039",
+                    Correo = "ana@demo.com"
+                });
+            }
+
             // 4. Catálogo inicial para poder probar
             if (!await db.Servicios.AnyAsync())
             {
